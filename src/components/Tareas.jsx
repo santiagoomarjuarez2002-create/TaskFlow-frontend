@@ -9,14 +9,18 @@ import InputGroup from 'react-bootstrap/InputGroup'
 import Modal from 'react-bootstrap/Modal'
 import ProgressBar from 'react-bootstrap/ProgressBar'
 import Row from 'react-bootstrap/Row'
+import Spinner from 'react-bootstrap/Spinner'
 import Toast from 'react-bootstrap/Toast'
 import ToastContainer from 'react-bootstrap/ToastContainer'
+import Swal from 'sweetalert2'
 import FiltroTareas from './FiltroTareas'
 import FormularioTarea from './FormularioTarea'
 import Tarea from './Tarea'
+import { obtenerTareasDemo } from '../utils/tareasApi'
 
 function Tareas({ usuario }) {
   const claveAlmacenamiento = `taskflow-tareas-${encodeURIComponent(usuario.email)}`
+  const claveDemoEliminadas = `taskflow-tareas-demo-eliminadas-${encodeURIComponent(usuario.email)}`
   const [tareas, setTareas] = useState(() => {
     const guardadas = window.localStorage.getItem(claveAlmacenamiento)
     return guardadas ? JSON.parse(guardadas) : []
@@ -26,13 +30,103 @@ function Tareas({ usuario }) {
   const [busqueda, setBusqueda] = useState('')
   const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false)
   const [aviso, setAviso] = useState(null)
+  const [cargandoDemo, setCargandoDemo] = useState(true)
+  const [errorDemo, setErrorDemo] = useState('')
+  const [recargaDemo, setRecargaDemo] = useState(0)
 
   useEffect(() => {
     window.localStorage.setItem(claveAlmacenamiento, JSON.stringify(tareas))
   }, [claveAlmacenamiento, tareas])
 
+  useEffect(() => {
+    const controlador = new AbortController()
+
+    obtenerTareasDemo({ signal: controlador.signal })
+      .then((tareasDemo) => {
+        if (controlador.signal.aborted) {
+          return
+        }
+
+        const guardadas = window.localStorage.getItem(claveDemoEliminadas)
+        const idsEliminados = guardadas ? JSON.parse(guardadas) : []
+        if (!Array.isArray(idsEliminados) || idsEliminados.some((id) => typeof id !== 'string')) {
+          throw new Error('La lista de tareas de ejemplo eliminadas no es válida.')
+        }
+        const idsEliminadosSet = new Set(idsEliminados)
+        const tareasVisiblesDemo = tareasDemo.filter((tarea) => !idsEliminadosSet.has(tarea.id))
+
+        setTareas((actuales) => {
+          const tareasSinEliminadas = actuales.filter(
+            (tarea) => !(tarea.origen === 'api-demo' && idsEliminadosSet.has(tarea.id)),
+          )
+          const idsActuales = new Set(tareasSinEliminadas.map((tarea) => tarea.id))
+          const tareasDemoPorId = new Map(tareasVisiblesDemo.map((tarea) => [tarea.id, tarea]))
+          const tareasActualizadas = tareasSinEliminadas.map((tarea) => {
+            const tareaDemo = tareasDemoPorId.get(tarea.id)
+            return tareaDemo
+              ? { ...tareaDemo, ...tarea, nombre: tareaDemo.nombre }
+              : tarea
+          })
+          const tareasNuevas = tareasVisiblesDemo.filter((tarea) => !idsActuales.has(tarea.id))
+          return [...tareasActualizadas, ...tareasNuevas]
+        })
+      })
+      .catch((error) => {
+        if (controlador.signal.aborted) {
+          return
+        }
+
+        const detalle = error instanceof Error ? error.message : 'Error desconocido.'
+        setErrorDemo(`No se pudieron cargar las tareas de ejemplo. ${detalle}`)
+        void Swal.fire({
+          icon: 'error',
+          title: 'Error al cargar tareas',
+          text: 'No fue posible obtener las tareas de ejemplo. Verificá tu conexión e intentá nuevamente.',
+        })
+      })
+      .finally(() => {
+        if (!controlador.signal.aborted) {
+          setCargandoDemo(false)
+        }
+      })
+
+    return () => controlador.abort()
+  }, [claveDemoEliminadas, recargaDemo])
+
   function notificar(mensaje, variante = 'success') {
     setAviso({ id: Date.now(), mensaje, variante })
+  }
+
+  function guardarEliminadasDemo(tareasParaEliminar) {
+    const idsNuevos = tareasParaEliminar
+      .filter((tarea) => tarea.origen === 'api-demo')
+      .map((tarea) => tarea.id)
+
+    if (idsNuevos.length === 0) {
+      return true
+    }
+
+    try {
+      const guardadas = window.localStorage.getItem(claveDemoEliminadas)
+      const idsGuardados = guardadas ? JSON.parse(guardadas) : []
+      if (!Array.isArray(idsGuardados) || idsGuardados.some((id) => typeof id !== 'string')) {
+        throw new Error('La lista de tareas de ejemplo eliminadas no es válida.')
+      }
+
+      const idsActualizados = new Set([...idsGuardados, ...idsNuevos])
+      window.localStorage.setItem(claveDemoEliminadas, JSON.stringify([...idsActualizados]))
+      return true
+    } catch (error) {
+      const detalle = error instanceof Error ? error.message : 'Error desconocido.'
+      notificar(`No se pudo guardar la eliminación de la tarea de ejemplo. ${detalle}`, 'danger')
+      return false
+    }
+  }
+
+  function reintentarTareasDemo() {
+    setCargandoDemo(true)
+    setErrorDemo('')
+    setRecargaDemo((actual) => actual + 1)
   }
 
   function agregarTarea(nombre, prioridad, fechaLimite) {
@@ -67,12 +161,22 @@ function Tareas({ usuario }) {
   }
 
   function eliminarTarea(id) {
+    const tarea = tareas.find((item) => item.id === id)
+    if (tarea && !guardarEliminadasDemo([tarea])) {
+      return
+    }
+
     setTareas((actuales) => actuales.filter((tarea) => tarea.id !== id))
     notificar('La tarea se eliminó.', 'danger')
   }
 
   function eliminarCompletadas() {
-    const cantidad = tareas.filter((tarea) => tarea.completada).length
+    const tareasCompletadas = tareas.filter((tarea) => tarea.completada)
+    if (!guardarEliminadasDemo(tareasCompletadas)) {
+      return
+    }
+
+    const cantidad = tareasCompletadas.length
     setTareas((actuales) => actuales.filter((tarea) => !tarea.completada))
     setMostrarConfirmacion(false)
     notificar(`${cantidad} ${cantidad === 1 ? 'tarea completada eliminada' : 'tareas completadas eliminadas'}.`, 'secondary')
@@ -164,6 +268,33 @@ function Tareas({ usuario }) {
           <div>
             <h2>Tu lista</h2>
             <p>Buscá, filtrá y actualizá tus actividades.</p>
+            <Button
+              variant="outline-light"
+              size="sm"
+              className="mt-3"
+              disabled={cargandoDemo}
+              onClick={reintentarTareasDemo}
+              aria-busy={cargandoDemo}
+            >
+              {cargandoDemo ? (
+                <>
+                  <Spinner
+                    animation="border"
+                    size="sm"
+                    className="me-2"
+                    aria-hidden="true"
+                  />
+                  Cargando desde API...
+                </>
+              ) : (
+                'Actualizar tareas de ejemplo'
+              )}
+            </Button>
+            {errorDemo && (
+              <Alert variant="danger" className="mt-3 mb-0" role="alert">
+                {errorDemo}
+              </Alert>
+            )}
           </div>
           <FiltroTareas filtro={filtro} onCambiarFiltro={setFiltro} />
         </div>

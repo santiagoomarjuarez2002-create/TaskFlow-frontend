@@ -78,6 +78,67 @@
   gap: 0.75rem;
 }
 
+.etiqueta-inicio {
+  color: var(--color-secundario);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.presentacion .etiqueta-inicio {
+  color: rgb(255 255 255 / 85%);
+}
+
+.texto-seccion-inicio {
+  max-width: 680px;
+}
+
+.tarjeta-funcionalidad,
+.paso-inicio,
+.llamado-inicio {
+  border: 1px solid var(--color-borde);
+  border-radius: 1rem;
+  background: var(--color-tarjeta);
+  color: var(--color-texto);
+}
+
+.tarjeta-funcionalidad {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tarjeta-funcionalidad:hover {
+  border-color: var(--color-principal);
+  box-shadow: 0 14px 32px rgb(0 0 0 / 10%);
+}
+
+.numero-funcionalidad,
+.numero-paso {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-principal) 14%, transparent);
+  color: var(--color-secundario);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.tarjeta-funcionalidad .card-text,
+.paso-inicio p {
+  color: var(--color-texto-suave);
+}
+
+.como-funciona-inicio {
+  background: color-mix(in srgb, var(--color-tarjeta) 55%, var(--color-fondo));
+}
+
+.cierre-inicio {
+  background: var(--color-fondo);
+}
+
 .btn-primary {
   --bs-btn-bg: var(--tf-accent-strong);
   --bs-btn-border-color: var(--tf-accent-strong);
@@ -821,6 +882,220 @@ body {
 
 .pie-pagina {
   border-color: var(--color-secundario);
+  background: var(--color-tarjeta);
+  color: var(--color-texto-suave);
+}
+
+.navegacion-principal {
+  background: var(--color-tarjeta);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.navegacion-principal .navbar-brand,
+.navegacion-principal .nav-link,
+.navegacion-principal .navbar-text {
+  color: var(--color-texto) !important;
+}
+
+.navegacion-principal .nav-link:hover,
+.navegacion-principal .nav-link.active {
+  color: var(--color-secundario) !important;
+}
+
+.navegacion-principal .btn-outline-light {
+  --bs-btn-color: var(--color-secundario);
+  --bs-btn-border-color: var(--color-secundario);
+  --bs-btn-hover-color: var(--color-tarjeta);
+  --bs-btn-hover-bg: var(--color-secundario);
+  --bs-btn-hover-border-color: var(--color-secundario);
+}
+
+.navegacion-principal .boton-tema {
+  align-self: center;
+  border-color: var(--color-secundario);
+  color: var(--color-secundario);
+}
+
+.navegacion-principal .boton-tema:hover {
   background: var(--color-secundario);
   color: var(--color-tarjeta);
+}
+
+.selector-fecha {
+  position: relative;
+  min-width: 0;
+}
+
+.selector-fecha .form-control {
+  cursor: pointer;
+}
+
+.formulario-tarea:has(.calendario-fecha),
+.tarea-item:has(.calendario-fecha) {
+  position: relative;
+  z-index: 2;
+}
+
+.calendario-fecha {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 1050;
+  width: 18rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.9rem;
+  background: var(--color-tarjeta);
+  color: var(--color-texto);
+  box-shadow: 0 18px 45px rgb(0 0 0 / 20%);
+  animation: calendario-aparecer 150ms ease-out both;
+}
+
+.calendario-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+  text-transform: capitalize;
+}
+
+.calendario-navegacion,
+.calendario-dia,
+.calendario-limpiar {
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-texto);
+}
+
+.calendario-navegacion {
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-secundario);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.calendario-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.calendario-dia-semana {
+  padding-bottom: 0.3rem;
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.calendario-dia {
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 0.85rem;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.calendario-dia:hover:not(:disabled),
+.calendario-navegacion:hover,
+.calendario-limpiar:hover {
+  background: var(--color-fondo);
+  color: var(--color-secundario);
+}
+
+.calendario-dia:disabled {
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.calendario-dia-externo {
+  color: var(--color-texto-suave);
+  opacity: 0.65;
+}
+
+.calendario-dia-seleccionado {
+  background: var(--color-secundario);
+  color: #fff;
+  font-weight: 700;
+}
+
+.calendario-limpiar {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.4rem;
+  color: var(--color-secundario);
+  font-size: 0.85rem;
+}
+
+.presentacion .container,
+.seccion-tareas > .container,
+.tarjeta-autenticacion {
+  animation: contenido-aparecer 500ms ease-out both;
+}
+
+.tarjeta-resumen,
+.tarjeta-progreso,
+.formulario-tarea,
+.tarea-item {
+  animation: contenido-aparecer 420ms ease-out both;
+}
+
+.tarjeta-resumen:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.tarjeta-resumen:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.tarjeta-progreso {
+  animation-delay: 180ms;
+}
+
+.lista-tareas > .tarea-item:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.lista-tareas > .tarea-item:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+@keyframes contenido-aparecer {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes calendario-aparecer {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presentacion .container,
+  .seccion-tareas > .container,
+  .tarjeta-autenticacion,
+  .tarjeta-resumen,
+  .tarjeta-progreso,
+  .formulario-tarea,
+  .tarea-item,
+  .calendario-fecha {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
 }
