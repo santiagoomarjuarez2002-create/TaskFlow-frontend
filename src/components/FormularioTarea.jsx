@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from 'react-bootstrap/Button'
 import Form from 'react-bootstrap/Form'
+import SelectorFecha from './SelectorFecha'
 
 function FormularioTarea({ onAgregar }) {
   const [nombre, setNombre] = useState('')
@@ -42,11 +43,10 @@ function FormularioTarea({ onAgregar }) {
       </Form.Group>
       <Form.Group controlId="fecha-limite-tarea">
         <Form.Label>Fecha límite</Form.Label>
-        <Form.Control
-          type="date"
+        <SelectorFecha
           value={fechaLimite}
           min={fechaMinima}
-          onChange={(event) => setFechaLimite(event.target.value)}
+          onChange={setFechaLimite}
           aria-label="Fecha límite para presentar la tarea"
         />
       </Form.Group>

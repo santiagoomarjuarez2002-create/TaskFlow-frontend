@@ -3,7 +3,7 @@
   font-family: Arial, sans-serif;
   --color-principal: #5b4bdb;
   --color-secundario: #4033a8;
-  --color-fondo: #f4f5fb;
+  --color-fondo: #ffffff;
   --color-tarjeta: #ffffff;
   --color-texto: #25263a;
   --color-texto-suave: #686b80;
@@ -32,6 +32,25 @@
   --bs-link-hover-color: var(--color-principal);
 }
 
+:root[data-theme='oscuro'] {
+  color-scheme: dark;
+  --color-principal: #a78bfa;
+  --color-secundario: #8b5cf6;
+  --color-fondo: #09090b;
+  --color-tarjeta: #18181b;
+  --color-texto: #f4f4f5;
+  --color-texto-suave: #a1a1aa;
+  --color-borde: #3f3f46;
+  --color-pendiente: #422006;
+  --color-completada: #052e16;
+  --bs-primary-rgb: 139, 92, 246;
+}
+
+:root[data-theme='oscuro'] .form-control,
+:root[data-theme='oscuro'] .form-select {
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -53,6 +72,7 @@ body {
   font-family: Arial, sans-serif;
   font-size: 16px;
   line-height: 1.6;
+  transition: background-color 240ms ease, color 240ms ease;
 }
 
 #root {

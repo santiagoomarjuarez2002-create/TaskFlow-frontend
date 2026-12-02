@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Badge from 'react-bootstrap/Badge'
 import Button from 'react-bootstrap/Button'
 import Form from 'react-bootstrap/Form'
+import SelectorFecha from './SelectorFecha'
 
 const variantesPrioridad = {
   alta: 'danger',
@@ -54,11 +55,10 @@ function Tarea({ tarea, onCambiarEstado, onEditar, onEliminar }) {
             <option value="media">Media</option>
             <option value="baja">Baja</option>
           </Form.Select>
-          <Form.Control
+          <SelectorFecha
             aria-label="Fecha límite"
-            type="date"
             value={fechaLimite}
-            onChange={(event) => setFechaLimite(event.target.value)}
+            onChange={setFechaLimite}
           />
           <div className="acciones-tarea">
             <Button size="sm" type="submit">Guardar</Button>
@@ -79,6 +79,9 @@ function Tarea({ tarea, onCambiarEstado, onEditar, onEliminar }) {
           <Badge bg={variantesPrioridad[tarea.prioridad]}>
             Prioridad {tarea.prioridad}
           </Badge>
+          {tarea.origen === 'api-demo' && (
+            <Badge bg="secondary">Ejemplo de API</Badge>
+          )}
           {tarea.fechaLimite && (
             <span className="fecha-limite">
               Presentar hasta el{' '}

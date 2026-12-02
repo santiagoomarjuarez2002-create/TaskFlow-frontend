@@ -4,14 +4,14 @@ import Nav from 'react-bootstrap/Nav'
 import Navbar from 'react-bootstrap/Navbar'
 import { Link } from 'react-router-dom'
 
-function Navegacion({ usuario, onCerrarSesion }) {
+function Navegacion({ usuario, onCerrarSesion, tema, onCambiarTema }) {
   return (
     <header>
       <Navbar
         expand="md"
         collapseOnSelect
         className="navegacion-principal border-bottom py-3"
-        data-bs-theme="dark"
+        data-bs-theme={tema === 'oscuro' ? 'dark' : 'light'}
       >
         <Container>
           <Navbar.Brand
@@ -31,6 +31,15 @@ function Navegacion({ usuario, onCerrarSesion }) {
             <Nav className="ms-auto gap-md-3">
               <Nav.Link as={Link} to="/inicio">Inicio</Nav.Link>
               <Nav.Link as={Link} to="/tareas">Mis tareas</Nav.Link>
+              <Button
+                variant="outline-light"
+                size="sm"
+                className="boton-tema"
+                onClick={onCambiarTema}
+                aria-label={`Cambiar a tema ${tema === 'oscuro' ? 'claro' : 'oscuro'}`}
+              >
+                {tema === 'oscuro' ? 'Tema claro' : 'Tema oscuro'}
+              </Button>
               {usuario ? (
                 <>
                   <Navbar.Text className="me-md-2">
